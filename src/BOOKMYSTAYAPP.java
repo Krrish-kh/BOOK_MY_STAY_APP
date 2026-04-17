@@ -35,20 +35,22 @@ public class BOOKMYSTAYAPP {
 
         System.out.println("Hotel Room Inventory Status\n");
 
-        System.out.println("Single Room:");
-        single.displayRoomDetails();
-        System.out.println("Available Rooms: " +
-                inventory.getRoomAvailability().get("Single") + "\n");
 
-        System.out.println("Double Room:");
-        dbl.displayRoomDetails();
-        System.out.println("Available Rooms: " +
-                inventory.getRoomAvailability().get("Double") + "\n");
+        Room single = new SingleRoomImpl();
+        Room dbl = new DoubleRoomImpl();
+        Room suite = new SuiteRoomImpl();
 
-        System.out.println("Suite Room:");
-        suite.displayRoomDetails();
-        System.out.println("Available Rooms: " +
-                inventory.getRoomAvailability().get("Suite"));
+        RoomInventory inventory = new RoomInventory();
+
+        RoomSearchService searchService = new RoomSearchService();
+
+
+        searchService.searchAvailableRooms(
+                inventory,
+                single,
+                dbl,
+                suite
+        );
     }
 }
 
