@@ -47,40 +47,21 @@ class RoomInventory {
 
 public class BOOKMYSTAYAPP {
     public static void main(String[] args) {
-        System.out.println("Concurrent Booking Simulation");
-
-        BlockingQueue<Reservation> bookingQueue = new LinkedBlockingQueue<>();
+        System.out.println("System Recovery");
 
         RoomInventory inventory = new RoomInventory();
-        RoomAllocationService allocationService = new RoomAllocationService();
+        FilePersistenceService persistenceService = new FilePersistenceService();
 
-        bookingQueue.add(new Reservation("Guest1", "Single"));
-        bookingQueue.add(new Reservation("Guest2", "Double"));
-        bookingQueue.add(new Reservation("Guest3", "Suite"));
-        bookingQueue.add(new Reservation("Guest4", "Single"));
-        bookingQueue.add(new Reservation("Guest5", "Double"));
+        String filePath = "inventory.txt";
 
-        Thread t1 = new Thread(
-                new ConcurrentBookingProcessor(bookingQueue, inventory, allocationService),
-                "Thread-1"
-        );
+        persistenceService.loadInventory(inventory, filePath);
 
-        Thread t2 = new Thread(
-                new ConcurrentBookingProcessor(bookingQueue, inventory, allocationService),
-                "Thread-2"
-        );
-
-        t1.start();
-        t2.start();
-
-        try {
-            t1.join();
-            t2.join();
-        } catch (InterruptedException e) {
-            System.err.println("Thread execution interrupted.");
+        System.out.println("\nCurrent Inventory:");
+        for (var entry : inventory.getRoomAvailability().entrySet()) {
+            System.out.println(entry.getKey() + ": " + entry.getValue());
         }
 
-        System.out.println("Simulation complete. Inventory state: " + inventory.getRoomAvailability());
+        persistenceService.saveInventory(inventory, filePath);
     }
 }
 
