@@ -27,30 +27,28 @@ class RoomInventory {
 public class BOOKMYSTAYAPP {
     public static void main(String[] args) {
 
-        Room single = new SingleRoom();
-        Room dbl = new DoubleRoom();
-        Room suite = new SuiteRoom();
+        System.out.println("Booking Request Queue");
 
-        RoomInventory inventory = new RoomInventory();
+        BookingRequestQueue bookingQueue = new BookingRequestQueue();
 
-        System.out.println("Hotel Room Inventory Status\n");
+        Reservation r1 = new Reservation("Abhi", "Single");
+        Reservation r2 = new Reservation("Subha", "Double");
+        Reservation r3 = new Reservation("Vanmathi", "Suite");
 
+        bookingQueue.addRequest(r1);
+        bookingQueue.addRequest(r2);
+        bookingQueue.addRequest(r3);
 
-        Room single = new SingleRoomImpl();
-        Room dbl = new DoubleRoomImpl();
-        Room suite = new SuiteRoomImpl();
+        while (bookingQueue.hasPendingRequests()) {
+            Reservation r = bookingQueue.getNextRequest();
 
-        RoomInventory inventory = new RoomInventory();
-
-        RoomSearchService searchService = new RoomSearchService();
-
-
-        searchService.searchAvailableRooms(
-                inventory,
-                single,
-                dbl,
-                suite
-        );
+            System.out.println(
+                    "Processing booking for Guest: " +
+                            r.getGuestName() +
+                            ", Room Type: " +
+                            r.getRoomType()
+            );
+        }
     }
 }
 
