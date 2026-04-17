@@ -45,33 +45,19 @@ class RoomInventory {
 
 public class BOOKMYSTAYAPP {
     public static void main(String[] args) {
-        System.out.println("Booking Validation");
+        System.out.println("Booking Cancellation");
 
-        Scanner scanner = new Scanner(System.in);
         RoomInventory inventory = new RoomInventory();
-        ReservationValidator validator = new ReservationValidator();
-        BookingRequestQueue bookingQueue = new BookingRequestQueue();
+        CancellationService cancellationService = new CancellationService();
 
-        try {
-            System.out.print("Enter guest name: ");
-            String guestName = scanner.nextLine();
+        cancellationService.registerBooking("Single-1", "Single");
 
-            System.out.print("Enter room type (Single/Double/Suite): ");
-            String roomType = scanner.nextLine();
+        cancellationService.cancelBooking("Single-1", inventory);
 
-            validator.validate(guestName, roomType);
+        cancellationService.showRollbackHistory();
 
-            if (inventory.isAvailable(roomType)) {
-                bookingQueue.add(guestName, roomType);
-            } else {
-                throw new InvalidBookingException("Selected room type is not available.");
-            }
-
-        } catch (InvalidBookingException e) {
-            System.out.println("Booking failed: " + e.getMessage());
-        } finally {
-            scanner.close();
-        }
+        System.out.println("\nUpdated Single Room Availability: "
+                + inventory.getRoomAvailability().get("Single"));
     }
 }
 
