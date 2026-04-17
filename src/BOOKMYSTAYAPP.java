@@ -1,6 +1,8 @@
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Scanner;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
 
 class InvalidBookingException extends Exception {
     public InvalidBookingException(String message) {
@@ -45,19 +47,40 @@ class RoomInventory {
 
 public class BOOKMYSTAYAPP {
     public static void main(String[] args) {
-        System.out.println("Booking Cancellation");
+        System.out.println("Concurrent Booking Simulation");
+
+        BlockingQueue<Reservation> bookingQueue = new LinkedBlockingQueue<>();
 
         RoomInventory inventory = new RoomInventory();
-        CancellationService cancellationService = new CancellationService();
+        RoomAllocationService allocationService = new RoomAllocationService();
 
-        cancellationService.registerBooking("Single-1", "Single");
+        bookingQueue.add(new Reservation("Guest1", "Single"));
+        bookingQueue.add(new Reservation("Guest2", "Double"));
+        bookingQueue.add(new Reservation("Guest3", "Suite"));
+        bookingQueue.add(new Reservation("Guest4", "Single"));
+        bookingQueue.add(new Reservation("Guest5", "Double"));
 
-        cancellationService.cancelBooking("Single-1", inventory);
+        Thread t1 = new Thread(
+                new ConcurrentBookingProcessor(bookingQueue, inventory, allocationService),
+                "Thread-1"
+        );
 
-        cancellationService.showRollbackHistory();
+        Thread t2 = new Thread(
+                new ConcurrentBookingProcessor(bookingQueue, inventory, allocationService),
+                "Thread-2"
+        );
 
-        System.out.println("\nUpdated Single Room Availability: "
-                + inventory.getRoomAvailability().get("Single"));
+        t1.start();
+        t2.start();
+
+        try {
+            t1.join();
+            t2.join();
+        } catch (InterruptedException e) {
+            System.err.println("Thread execution interrupted.");
+        }
+
+        System.out.println("Simulation complete. Inventory state: " + inventory.getRoomAvailability());
     }
 }
 
